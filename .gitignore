@@ -1,0 +1,6 @@
+/cache/
+/build/
+/out/
+/keys/
+/web/dist/
+__pycache__/

@@ -1,0 +1,5 @@
+# Keyhole OS has one job to start, so there is no service manager.
+::sysinit:/usr/libexec/keyhole/boot.sh
+::respawn:/usr/libexec/keyhole/run.sh
+::shutdown:/usr/libexec/keyhole/shutdown.sh
+::ctrlaltdel:/sbin/reboot

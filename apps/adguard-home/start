@@ -1,0 +1,38 @@
+#!/bin/sh
+# Writes AdGuard Home's first settings file, so it needs no wizard, and starts it.
+: "${DATA:?}" "${APP:?}"
+umask 077
+conf=$DATA/AdGuardHome.yaml
+if [ -s "$conf" ]; then
+	sed -i "s|^    password: .*|    password: $SET_PASSWORD|" "$conf"
+else
+	cat > "$conf" <<X
+http:
+  address: 0.0.0.0:3000
+  session_ttl: 720h
+users:
+  - name: admin
+    password: $SET_PASSWORD
+dns:
+  bind_hosts:
+    - 127.0.0.1
+  port: 5335
+  ratelimit: 0
+  upstream_dns:
+    - https://dns10.quad9.net/dns-query
+  cache_size: 1048576
+querylog:
+  interval: 24h
+  size_memory: 1000
+statistics:
+  interval: 168h
+filters:
+  - enabled: true
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
+    name: AdGuard DNS filter
+    id: 1
+schema_version: 29
+X
+fi
+export GOGC=40 GOMEMLIMIT=90MiB
+exec "$APP/bin/adguardhome" --no-check-update -c "$conf" -w "$DATA" 2>&1

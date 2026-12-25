@@ -1,0 +1,19 @@
+{
+  "id": "mosquitto",
+  "name": "Mosquitto",
+  "package": "mosquitto",
+  "programs": ["mosquitto", "mosquitto_passwd"],
+  "about": "An MQTT broker: sensors, lights and smart home programs leave messages here for each other. It can also be a bridge that passes everything on to another broker.",
+  "site": "https://mosquitto.org",
+  "port": 1883,
+  "uid": 3001,
+  "memory": 4,
+  "settings": [
+    {"key": "user", "label": "User name", "hint": "Leave this and the password empty to let in everyone on Keyhole's network."},
+    {"key": "password", "label": "Password", "kind": "password"},
+    {"key": "bridge", "label": "Broker to pass everything on to", "kind": "host", "hint": "Such as 192.168.1.20, or homeassistant.example.com:8883. Leave it empty for no bridge.", "group": "Bridge"},
+    {"key": "bridge_user", "label": "User name there", "group": "Bridge"},
+    {"key": "bridge_password", "label": "Password there", "kind": "password", "group": "Bridge"}
+  ],
+  "tips": ["To send this Keyhole's own readings to it, open Sensors and use 127.0.0.1 as the broker."]
+}

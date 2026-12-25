@@ -1,0 +1,16 @@
+{
+  "id": "website",
+  "name": "Website",
+  "package": "darkhttpd",
+  "programs": ["darkhttpd"],
+  "about": "Shows the pages you put in a folder called Website, in Files, to anyone on Keyhole's network.",
+  "site": "https://unix4lyfe.org/darkhttpd/",
+  "port": 8000,
+  "page": true,
+  "uid": 3003,
+  "memory": 1,
+  "folder": "Website",
+  "settings": [
+    {"key": "listing", "label": "When a folder has no index.html", "kind": "choice", "default": "list", "options": [["list", "List its files"], ["hide", "Say it isn't there"]]}
+  ]
+}

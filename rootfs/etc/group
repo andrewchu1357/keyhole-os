@@ -1,0 +1,8 @@
+root:x:0:root
+tty:x:5:
+dialout:x:20:keyhole
+gpio:x:986:keyhole
+i2c:x:987:keyhole
+spi:x:988:keyhole
+keyhole:x:1000:
+nobody:x:65534:

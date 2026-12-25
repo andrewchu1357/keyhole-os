@@ -1,0 +1,38 @@
+#!/bin/sh
+# Writes Mosquitto's settings from what the owner filled in, and starts it.
+: "${DATA:?}" "${APP:?}"
+umask 077
+conf=$DATA/mosquitto.conf
+{
+	echo "listener 1883 0.0.0.0"
+	echo "persistence true"
+	echo "persistence_location $DATA/"
+	echo "autosave_interval 1800"
+	echo "log_dest stdout"
+	echo "log_type error"
+	echo "log_type warning"
+	echo "log_type notice"
+	echo "max_queued_messages 200"
+	echo "memory_limit 33554432"
+	if [ -n "$SET_USER" ] && [ -n "$SET_PASSWORD" ]; then
+		"$APP/bin/mosquitto_passwd" -c -b "$DATA/users" "$SET_USER" "$SET_PASSWORD" >&2
+		echo "allow_anonymous false"
+		echo "password_file $DATA/users"
+	else
+		echo "allow_anonymous true"
+	fi
+	if [ -n "$SET_BRIDGE" ]; then
+		host=${SET_BRIDGE%%:*} port=${SET_BRIDGE##*:}
+		[ "$port" = "$SET_BRIDGE" ] && port=1883
+		echo "connection bridge"
+		echo "address $host:$port"
+		echo "topic # both 0"
+		echo "notifications false"
+		echo "try_private true"
+		echo "restart_timeout 5 60"
+		[ -n "$SET_BRIDGE_USER" ] && echo "remote_username $SET_BRIDGE_USER"
+		[ -n "$SET_BRIDGE_PASSWORD" ] && echo "remote_password $SET_BRIDGE_PASSWORD"
+		[ "$port" = 8883 ] && echo "bridge_cafile /etc/ssl/certs/ca-certificates.crt"
+	fi
+} > "$conf"
+exec "$APP/bin/mosquitto" -c "$conf"

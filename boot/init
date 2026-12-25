@@ -1,0 +1,57 @@
+#!/bin/busybox sh
+# Runs from memory before anything else: finds the system on the SD card and
+# hands over to it.
+/bin/busybox mkdir -p /proc /sys /dev /boot /ro /rw /new /sbin /usr/bin /usr/sbin
+/bin/busybox --install -s
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev 2>/dev/null
+
+arg() { sed -n "s/.*keyhole\.$1=\([^ ]*\).*/\1/p" /proc/cmdline; }
+slot=$(arg slot); slot=${slot:-a}
+dev=$(arg boot); dev=${dev:-/dev/mmcblk0p1}
+
+fail() {
+	echo "keyhole: $1" > /dev/kmsg
+	if mount -o remount,rw /boot 2>/dev/null || mount -t vfat "$dev" /boot 2>/dev/null; then
+		{ echo "Keyhole OS couldn't start: $1"; echo; dmesg; } > /boot/keyhole-log.txt
+		sync
+		umount /boot
+	fi
+	grep -qw keyhole.debug /proc/cmdline && exec sh </dev/console >/dev/console 2>&1
+	# Starting again helps with a card that was slow to wake, and takes a
+	# broken update back to the version before it.
+	sleep 15
+	reboot -f
+}
+
+for m in /modules/*.ko; do insmod "$m" || echo "keyhole: $m failed" > /dev/kmsg; done
+
+# The kernel looks for the card only once (sd_poll_once in config.txt). This
+# makes it look again.
+again() {
+	for d in /sys/bus/platform/drivers/sdhost-bcm2835/*.mmc; do
+		[ -e "$d" ] || continue
+		echo "keyhole: looking for the SD card again" > /dev/kmsg
+		echo "${d##*/}" > "${d%/*}/unbind"
+		echo "${d##*/}" > "${d%/*}/bind"
+	done
+}
+
+n=0
+while [ ! -b "$dev" ]; do
+	n=$((n + 1))
+	[ $n -gt 100 ] && fail "no SD card found at $dev"
+	[ $((n % 30)) = 0 ] && again
+	sleep 0.1
+done
+mount -t vfat -o ro,noatime "$dev" /boot || fail "the boot partition couldn't be opened"
+mount -t squashfs -o loop,ro "/boot/$slot/system.sqfs" /ro || fail "the system image couldn't be opened"
+mount -t tmpfs -o size=50%,mode=755 rw /rw
+mkdir -p /rw/upper /rw/work
+mount -t overlay -o lowerdir=/ro,upperdir=/rw/upper,workdir=/rw/work root /new || fail "the system couldn't be put together"
+
+mkdir -p /new/boot /new/proc /new/sys /new/dev
+for d in boot proc sys dev; do mount --move /$d /new/$d; done
+exec switch_root /new /sbin/init

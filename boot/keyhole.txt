@@ -1,0 +1,22 @@
+# Keyhole OS - first-start settings
+#
+# When a new Keyhole is switched on it makes its own Wi-Fi network:
+#
+#     name      Keyhole- and four characters, such as Keyhole-1A2B
+#     password  keyhole-setup
+#
+# Join it from a phone or computer, and the setup page opens by itself.
+# If it doesn't, go to  http://10.55.0.1
+#
+# You can choose a different name and password here before the first start.
+# Take away the # and type after the = sign. Once you have been through
+# setup, this file is no longer used.
+
+#wifi_name = 
+#wifi_password = 
+#country = 
+
+# Forgot the owner password? Make an empty file called  reset-password  next
+# to this one, and start the Pi with this card. Your files are kept.
+#
+# To erase everything instead, call the file  factory-reset

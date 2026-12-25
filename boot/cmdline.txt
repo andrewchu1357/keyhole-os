@@ -1,0 +1,1 @@
+console=serial0,115200 quiet loglevel=4 panic=10 keyhole.slot=@SLOT@ initcall_blacklist=trace_eval_init,slab_sysfs_init,bcm2708_fb_init,vchiq_driver_init debugfs=off audit=0 brd.rd_nr=0 loop.max_loop=1

@@ -1,0 +1,5 @@
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+export PAGER=less LANG=C.UTF-8
+umask 022
+for f in /etc/profile.d/*.sh; do [ -r "$f" ] && . "$f"; done
+unset f

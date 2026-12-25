@@ -1,0 +1,17 @@
+{
+  "id": "adguard-home",
+  "name": "AdGuard Home",
+  "package": "adguardhome",
+  "programs": ["adguardhome"],
+  "about": "Blocks ads, trackers and whole kinds of sites for every device on Keyhole's network, like Pi-hole does, with a page that shows what each device looks up. Bigger than the simple switch on the Hotspot page.",
+  "site": "https://adguard.com/adguard-home/overview.html",
+  "port": 3000,
+  "page": true,
+  "uid": 3002,
+  "memory": 60,
+  "filter": "127.0.0.1:5335",
+  "settings": [
+    {"key": "password", "label": "Password for its page", "kind": "password", "hash": true, "needed": true, "hint": "At least 8 characters. The user name is admin."}
+  ],
+  "tips": ["Turn off Block ads on the Hotspot page while this is on, so there is one place to look when a site doesn't work."]
+}

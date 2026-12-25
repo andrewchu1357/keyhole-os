@@ -1,0 +1,33 @@
+# Keyhole OS start-up settings. You shouldn't need to change these.
+
+# Which copy of the system to start, a or b. Updates change this line.
+os_prefix=a/
+
+[all]
+arm_64bit=0
+auto_initramfs=1
+
+# There is no screen, so give nearly all the memory to the system.
+gpu_mem=16
+disable_splash=1
+camera_auto_detect=0
+display_auto_detect=0
+dtparam=audio=off
+# Without a screen on its HDMI socket, it would send a picture to the pads for a
+# TV instead. Not doing that saves a little power.
+enable_tvout=0
+
+# The card stays in while it runs, so there is no need to check for it every
+# second.
+dtparam=sd_poll_once=on
+
+# The USB port acts as a network adapter when plugged into a computer, and as
+# an ordinary USB port when an adapter cable is used.
+dtoverlay=dwc2,dr_mode=otg
+
+# Bluetooth isn't used. This also frees the good serial port for the pins.
+dtoverlay=disable-bt
+
+# I2C and 1-Wire sensors are switched on from the web page, on its Sensors
+# page. To use SPI on the pins, remove the # and restart.
+#dtparam=spi=on

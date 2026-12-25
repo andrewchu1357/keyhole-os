@@ -1,0 +1,5 @@
+#!/bin/sh
+# Serves the Website folder.
+: "${FILES:?}" "${APP:?}"
+[ "$SET_LISTING" = hide ] && no=--no-listing
+exec "$APP/bin/darkhttpd" "$FILES/Website" --port 8000 --maxconn 60 --no-server-id $no
